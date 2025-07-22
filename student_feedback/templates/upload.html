@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Student Feedback Upload</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; }
+    label { display:block; margin-top:1rem; }
+    .messages { margin-top:2rem; padding:0; list-style:none; }
+    .messages li { margin:.5rem 0; padding:.5rem; background:#f3f3f3; border-radius:4px; }
+  </style>
+</head>
+<body>
+  <h1>Upload Feedback File</h1>
+  <form method="POST" enctype="multipart/form-data">
+    <label>
+      Uploader Name / ID:
+      <input type="text" name="uploader" required>
+    </label>
+
+    <label>
+      Select File (CSV or JSON):
+      <input type="file" name="file" required>
+    </label>
+
+    <button type="submit" style="margin-top:1rem;">Upload</button>
+  </form>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+</body>
+</html>

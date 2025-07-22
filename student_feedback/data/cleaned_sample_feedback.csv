@@ -1,0 +1,7 @@
+feedback_id,student_id,course,department,feedback_text,timestamp
+F0001,S8270,Operating Systems,CSE,recorded lectures sometimes useful ðy z,2025-02-08T11:46:00
+F0002,S7265,Operating Systems,CIVIL,assignments helped reinforce topics well ðy z,2025-02-12T05:23:00
+F0003,S9322,DBMS,CSE,great instructor concepts explained clearly,2025-01-05T01:31:00
+F0004,S6051,Python Programming,IT,assignments helped reinforce topics well,2025-03-06T23:16:00
+F0005,S9666,Web Technologies,ECE,labs frequently crashed systems unavailable n,2025-03-01T03:54:00
+F0006,S4005,Software Engineering,ECE,labs hands improved skills,2025-01-30T06:26:00
