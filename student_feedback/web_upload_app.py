@@ -63,39 +63,31 @@ def write_metadata_ddb_simple(upload_id, uploader, upload_timestamp):
 # Clean uploaded file in memory & upload cleaned to CLEANED_BUCKET
 # Returns (cleaned_bytes, cleaned_s3_key or None, error or None)
 # ------------------------------------------------------------------
+from sentiment_analysis.sentiment_utils import annotate_feedback
+
 def clean_and_store(file_bytes, filename):
-    """
-    Reads CSV or JSON bytes, cleans feedback_text column, uploads cleaned
-    CSV to CLEANED_BUCKET, and returns cleaned bytes for download.
-    """
-    # Detect extension
     is_json = filename.lower().endswith(".json")
 
     try:
-        if is_json:
-            # Read JSON into DataFrame; support list of objects
-            df = pd.read_json(io.BytesIO(file_bytes))
-        else:
-            df = pd.read_csv(io.BytesIO(file_bytes))
+        df = pd.read_json(io.BytesIO(file_bytes)) if is_json else pd.read_csv(io.BytesIO(file_bytes))
     except Exception as e:
         return None, None, f"Failed to parse input file: {e}"
 
     if "feedback_text" not in df.columns:
-        return None, None, "Input file missing 'feedback_text' column."
+        return None, None, "Missing 'feedback_text' column."
 
-    # Clean
+    # Clean feedback_text
     df["feedback_text"] = df["feedback_text"].apply(clean_text)
 
-    # Output to CSV (we standardize cleaned files as CSV)
+    # Save cleaned version
     out_buf = io.StringIO()
     df.to_csv(out_buf, index=False)
     cleaned_bytes = out_buf.getvalue().encode("utf-8")
 
-    # Upload cleaned to CLEANED_BUCKET
+    # Upload cleaned to cleaned bucket
     session = get_s3_session()
     s3 = session.client("s3")
-    cleaned_key = f"cleaned/{filename.rsplit('.',1)[0]}_cleaned.csv"
-
+    cleaned_key = f"cleaned/{filename.rsplit('.', 1)[0]}_cleaned.csv"
     try:
         s3.put_object(
             Bucket=CLEANED_BUCKET,
@@ -107,7 +99,41 @@ def clean_and_store(file_bytes, filename):
     except Exception as e:
         return cleaned_bytes, None, f"Cleaned upload failed: {e}"
 
-    return cleaned_bytes, cleaned_key, None
+    # ✅ Now run sentiment analysis
+    annotated_df = annotate_feedback(df)
+    annotated_buffer = io.StringIO()
+    annotated_df.to_csv(annotated_buffer, index=False)
+    annotated_bytes = annotated_buffer.getvalue().encode("utf-8")
+
+    # Upload to annotated bucket
+    ANNOTATED_BUCKET = "sfa-feedback-annotated"
+    annotated_key = f"annotated/{filename.rsplit('.', 1)[0]}_annotated.csv"
+
+    # create bucket if not exists
+    try:
+        existing_buckets = s3.list_buckets()["Buckets"]
+        bucket_names = [b["Name"] for b in existing_buckets]
+        if ANNOTATED_BUCKET not in bucket_names:
+            s3.create_bucket(
+                Bucket=ANNOTATED_BUCKET,
+                CreateBucketConfiguration={"LocationConstraint": os.getenv("AWS_REGION", "ap-south-1")}
+            )
+    except Exception as e:
+        return cleaned_bytes, None, f"Bucket creation failed: {e}"
+
+    try:
+        s3.put_object(
+            Bucket=ANNOTATED_BUCKET,
+            Key=annotated_key,
+            Body=annotated_bytes,
+            ContentType="text/csv",
+            ServerSideEncryption="AES256",
+        )
+    except Exception as e:
+        return cleaned_bytes, None, f"Annotated upload failed: {e}"
+
+    return cleaned_bytes, cleaned_key, None  # you can also return `annotated_key` if needed
+
 
 # ------------------------------------------------------------------
 # Route
