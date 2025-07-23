@@ -22,7 +22,7 @@ def generate_and_upload_reports(df: pd.DataFrame, original_filename: str):
             CreateBucketConfiguration={"LocationConstraint": AWS_REGION}
         )
 
-    run_id = datetime.now().strftime("run_%Y-%m-%d_%H-%M-%S")
+    run_id = datetime.now().strftime("report_%Y-%m-%d_%H-%M-%S")
     s3_prefix = f"reports/{run_id}/"
 
     # Preprocess keywords
@@ -92,21 +92,21 @@ def generate_and_upload_reports(df: pd.DataFrame, original_filename: str):
     plt.close()
 
     # Bar Chart: Sentiment by Course
-    plt.figure(figsize=(10, 5))
     grouped_bar = df.groupby(['course', 'sentiment']).size().unstack().fillna(0)
-
-    # Safely include only available sentiments
     available_sentiments = [s for s in colors if s in grouped_bar.columns]
     grouped_bar = grouped_bar[available_sentiments]
 
-    grouped_bar.plot(kind='bar', color=[colors[s] for s in available_sentiments])
-    plt.title('Sentiment by Course')
-    plt.xticks(rotation=45)
-    plt.tight_layout()
+    fig, ax = plt.subplots(figsize=(10, 5))
+    grouped_bar.plot(kind='bar', color=[colors[s] for s in available_sentiments], ax=ax)
+    ax.set_title('Sentiment by Course')
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=45)
+    fig.tight_layout()
+
     buf_bar = BytesIO()
-    plt.savefig(buf_bar, format='png')
+    fig.savefig(buf_bar, format='png')
     buf_bar.seek(0)
-    plt.close()
+    plt.close(fig)
+
 
     s3.put_object(Bucket=S3_BUCKET_REPORTS, Key=s3_prefix + 'sentiment_pie_chart.png', Body=buf_pie.getvalue())
     s3.put_object(Bucket=S3_BUCKET_REPORTS, Key=s3_prefix + 'sentiment_by_course_barchart.png', Body=buf_bar.getvalue())
