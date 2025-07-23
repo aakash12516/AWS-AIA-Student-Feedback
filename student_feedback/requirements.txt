@@ -6,3 +6,12 @@ pandas        # optional but useful for quick CSV structure checks
 pyyaml        # optional if you later want YAML config
 flask
 python-dateutil
+textblob
+spacy
+boto3
+matplotlib
+pandas
+seaborn
+fpdf
+werkzeug
+dotenv

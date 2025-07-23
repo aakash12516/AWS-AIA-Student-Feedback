@@ -1,4 +1,4 @@
-#!C:\Users\HP\Music\cognizant\sample\.venv\Scripts\python.exe
+#!C:\Users\THRYLOKYA\Desktop\Cognizant\PROJECT\student-feedback_ttp1aiaw2530_team-2\student_feedback\.venv\Scripts\python.exe
 
 import sys
 import json
