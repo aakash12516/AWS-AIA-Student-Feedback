@@ -71,8 +71,11 @@ def generate_and_upload_reports(df: pd.DataFrame, original_filename: str):
     upload_df(keywords_df, "top_keywords.csv")
     upload_df(sentiment_by_course_df, "sentiment_summary_by_course.csv")
     upload_df(sentiment_by_dept_course_df, "sentiment_summary_by_dept_course.csv")
-    upload_df(df, "final_output_report.csv")
 
+    # Only selected columns for final output
+    final_columns = ['feedback_id', 'sentiment', 'keywords', 'course', 'department']
+    upload_df(df[final_columns], "final_output_report.csv")
+    
     # ==================== Charts ====================
     colors = {'Positive': 'green', 'Neutral': 'orange', 'Negative': 'red'}
 
@@ -132,4 +135,4 @@ def generate_and_upload_reports(df: pd.DataFrame, original_filename: str):
     pdf_data = BytesIO(pdf.output(dest='S').encode('latin1'))
     s3.put_object(Bucket=S3_BUCKET_REPORTS, Key=s3_prefix + 'sentiment_summary.pdf', Body=pdf_data.getvalue())
 
-    print(f"✅ Uploaded reports to: s3://{S3_BUCKET_REPORTS}/{s3_prefix}")
+    print(f"Uploaded reports to: s3://{S3_BUCKET_REPORTS}/{s3_prefix}")

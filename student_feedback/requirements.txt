@@ -2,8 +2,8 @@ boto3
 botocore
 python-dotenv
 click
-pandas        # optional but useful for quick CSV structure checks
-pyyaml        # optional if you later want YAML config
+pandas       
+pyyaml        
 flask
 python-dateutil
 textblob
